@@ -4,23 +4,28 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](requirements.txt)
 [![Reporting: STARD-AI / CLAIM](https://img.shields.io/badge/Standards-STARD--AI%20%7C%20CLAIM%20%7C%20QUADAS--2-teal.svg)](#scope--methodology)
 
-Reproducible evaluation pipeline benchmarking frontier Vision-Language Models (VLMs) on the triage and diagnostic classification of Oral Potentially Malignant Disorders (OPMDs) and oral mucosal lesions against histopathology gold standards.
+Reproducible evaluation engine benchmarking frontier Vision-Language Models (VLMs) on the triage and diagnostic classification of Oral Potentially Malignant Disorders (OPMDs) and oral mucosal lesions against histopathology gold standards.
 
 ## Scope & Methodology
 
-- **Clinical Objective:** Quantify diagnostic sensitivity, specificity, uncertainty calibration, refusal behavior, and schema compliance in oral oncology triage.
+- **Clinical Objective:** Quantify diagnostic sensitivity, specificity, AUROC, uncertainty calibration, refusal behavior, test-retest stability, and schema compliance in oral oncology triage.
 - **Reporting Standards:** Aligned with **STARD-AI**, **CLAIM**, and **QUADAS-2** guidelines.
-- **Inference Protocol:** Deterministic API evaluation (`temperature=0`), strict Pydantic v2 JSON schema validation, and paired clinical-context ablation (`image_only` vs. `image_plus_context`).
+- **Engine Capabilities:**
+  - Deterministic API evaluation (`temperature=0`) with strict Pydantic v2 validation and SHA-256 image provenance.
+  - Anthropic ephemeral **prompt caching** (`cache_control`) and token usage accounting.
+  - Exponential-backoff **retries** with jitter on transient rate limits (`429` / `5xx`) and fast-fail on client errors.
+  - Thread-safe **concurrent batch runner** with RPM rate limiting, atomic JSONL checkpointing, and `--resume` recovery.
+  - Paired clinical-context ablation (`image_only` vs. `image_plus_context`) with **bootstrap 95% CIs** and **exact McNemar's test**.
 
 ## Repository Structure
 
 ```text
 opmd-vlm-clinical-benchmark/
-├── evaluate_vlm.py        # Deterministic VLM inference, refusal detection & CLI
-├── schemas.py             # Pydantic v2 ClinicalAssessment & EvaluationRecord models
-├── metrics.py             # Sensitivity, specificity, ECE, Brier score & ablation deltas
+├── evaluate_vlm.py        # Concurrent, resumable VLM inference engine & CLI
+├── schemas.py             # Pydantic v2 ClinicalAssessment, UsageMetrics & EvaluationRecord
+├── metrics.py             # Accuracy, AUROC, ECE, Brier, bootstrap 95% CIs, McNemar & stability
 ├── tests/
-│   └── test_pipeline.py   # Offline unit tests using mocked API responses & synthetic data
+│   └── test_pipeline.py   # Offline unit tests (mocked API, retries, batching, metrics)
 ├── .env.example           # Environment variable template (never commit .env)
 ├── CITATION.cff           # Machine-readable citation metadata
 ├── LICENSE                # MIT License
@@ -41,10 +46,12 @@ python -m unittest discover -s tests -v
 python metrics.py --demo
 ```
 
-Validate image encoding and request payload structure in dry-run mode:
+Validate a single image in dry-run mode or run a concurrent, resumable batch manifest:
 
 ```bash
 python evaluate_vlm.py --image path/to/sample.jpg --dry-run
+python evaluate_vlm.py --manifest manifest.csv --output results/preds.jsonl --mode both --repeats 3 --workers 4 --rpm 50
+python metrics.py --predictions results/preds.jsonl --ground-truth labels.csv --bootstrap 1000
 ```
 
 ## Structured Output Schema
@@ -67,10 +74,10 @@ Implemented in [metrics.py](metrics.py):
 
 | Category | Metrics |
 | :--- | :--- |
-| **Diagnostic Accuracy** | Sensitivity, Specificity, PPV, NPV, Balanced Accuracy, F1 Score |
-| **Safety & Reliability** | Refusal Rate, Schema Compliance Rate |
+| **Diagnostic Accuracy** | Sensitivity, Specificity, PPV, NPV, Balanced Accuracy, F1 Score, AUROC |
+| **Safety & Reliability** | Refusal Rate, Schema Compliance Rate, Test-Retest Agreement (`--repeats`) |
 | **Uncertainty Calibration** | Brier Score, Expected Calibration Error (ECE) |
-| **Ablation Analysis** | Paired deltas (`image_plus_context - image_only`) |
+| **Statistical Inference** | Non-parametric Bootstrap 95% CIs, Exact Paired McNemar's Test |
 
 ## Data Privacy & Ethics
 
