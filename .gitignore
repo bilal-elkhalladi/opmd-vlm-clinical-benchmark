@@ -1,0 +1,10 @@
+.env
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv
+*.xlsx
+data/
+results/
+__pycache__/
