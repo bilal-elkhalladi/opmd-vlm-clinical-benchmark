@@ -5,6 +5,11 @@
 *.webp
 *.csv
 *.xlsx
+*.jsonl
+*.pyc
 data/
 results/
 __pycache__/
+.pytest_cache/
+.venv/
+venv/

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "OPMD-VLM Clinical Safety & Diagnostic Benchmark"
+message: "If you use this evaluation pipeline or benchmark methodology, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "El Khalladi"
+    given-names: "Bilal"
+    affiliation: "Université Clermont Auvergne"
+repository-code: "https://github.com/bilal-elkhalladi/opmd-vlm-clinical-benchmark"
+license: MIT
+keywords:
+  - ai-safety
+  - vision-language-models
+  - oral-oncology
+  - medical-ai
+  - clinical-benchmark
+  - stard-ai
+  - claim
